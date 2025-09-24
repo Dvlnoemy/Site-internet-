@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dress to Go - Boutique Solidaire</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:Arial,sans-serif; }
+  body { background:#f5f1e6; color:#333; }
+  header { background:#3b4a2f; color:#f5f1e6; padding:20px 50px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:28px; }
+  nav a { color:#f5f1e6; text-decoration:none; margin-left:20px; font-weight:bold; }
+  nav a:hover { text-decoration:underline; }
+  .hero { background:#78866b; color:#f5f1e6; text-align:center; padding:80px 20px; }
+  .hero h2 { font-size:36px; margin-bottom:20px; }
+  .hero p { font-size:18px; max-width:700px; margin:0 auto 20px; }
+  .hero button { padding:12px 25px; font-size:16px; border:none; background:#3b4a2f; color:#f5f1e6; cursor:pointer; border-radius:5px; transition:0.3s; }
+  .hero button:hover { background:#2e3924; }
+  .section { padding:50px 20px; max-width:1200px; margin:0 auto; }
+  .section h2 { text-align:center; margin-bottom:40px; font-size:32px; color:#3b4a2f; }
+  .filter { text-align:center; margin-bottom:30px; flex-wrap:wrap; }
+  .filter button { padding:8px 15px; margin:5px; border:none; border-radius:5px; background:#78866b; color:#f5f1e6; cursor:pointer; transition:0.3s; }
+  .filter button:hover, .filter button.active { background:#3b4a2f; }
+  .products { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:30px; }
+  .product-card { background:#f5f1e6; border-radius:10px; overflow:hidden; box-shadow:0 4px 8px rgba(0,0,0,0.1); transition:0.3s; position:relative; }
+  .product-card:hover { transform:translateY(-5px); }
+  .product-card img { width:100%; height:250px; object-fit:cover; }
+  .product-card .info { padding:15px; text-align:center; }
+  .product-card .info h3 { margin-bottom:10px; color:#3b4a2f; }
+  .product-card .info p { font-weight:bold; color:#78866b; margin-bottom:10px; }
+  .product-card .info button { padding:10px 20px; border:none; background:#3b4a2f; color:#f5f1e6; cursor:pointer; border-radius:5px; }
+  .product-card .info button:hover { background:#2e3924; }
+  .eco { position:absolute; top:10px; left:10px; background:#27ae60; color:#fff; padding:5px 10px; font-size:12px; border-radius:5px; }
+  .cart { position:fixed; top:80px; right:20px; background:#78866b; color:#f5f1e6; padding:15px 20px; border-radius:50px; cursor:pointer; z-index:1000; }
+  .cart span { font-weight:bold; }
+  footer { background:#3b4a2f; color:#f5f1e6; text-align:center; padding:30px 20px; margin-top:50px; }
+  @media(max-width:768px){ 
+    header { flex-direction:column; text-align:center; } 
+    nav a { margin:10px 10px 0 10px; } 
+    .cart { top:auto; bottom:20px; right:20px; padding:12px 18px; font-size:14px; }
+  }
+  html { scroll-behavior: smooth; }
+
+  /* ----- Panier popup ----- */
+  .cart-popup {
+    display:none;
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background:rgba(0,0,0,0.6);
+    justify-content:center;
+    align-items:center;
+    z-index:2000;
+  }
+  .cart-content {
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    width:90%;
+    max-width:500px;
+    max-height:80%;
+    overflow-y:auto;
+  }
+  .cart-content h2 { margin-bottom:15px; }
+  .cart-content ul { list-style:none; padding:0; }
+  .cart-content li { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .cart-content img { width:50px; height:50px; object-fit:cover; border-radius:5px; margin-right:10px; }
+  .item-info { flex:1; }
+  .qty-controls { display:flex; align-items:center; }
+  .qty-controls button { margin:0 5px; padding:5px 10px; }
+  .remove-btn { color:red; cursor:pointer; background:none; border:none; font-size:18px; }
+  .checkout-btn { margin-top:15px; padding:10px 20px; background:#3b4a2f; color:#fff; border:none; border-radius:5px; cursor:pointer; }
+  .checkout-btn:hover { background:#2e3924; }
+  .close-btn { margin-top:10px; padding:8px 15px; background:#aaa; color:#fff; border:none; border-radius:5px; cursor:pointer; }
+  .close-btn:hover { background:#888; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>Dress to Go</h1>
+<nav>
+  <a href="#">Accueil</a>
+  <a href="#boutique">Boutique</a>
+  <a href="#mission">Notre mission</a>
+  <a href="#contact">Contact</a>
+</nav>
+</header>
+
+<div class="hero">
+<h2>Mode solidaire et responsable</h2>
+<p>Nous donnons une seconde vie aux invendus de grandes marques et rendons la mode accessible à tous.</p>
+<button onclick="document.getElementById('boutique').scrollIntoView({behavior:'smooth'})">Découvrir la boutique</button>
+</div>
+
+<div class="section" id="boutique">
+<h2>Nos produits</h2>
+<div class="filter">
+  <button class="active" onclick="filterProducts('all', event)">Tous</button>
+  <button onclick="filterProducts('Nike', event)">Nike</button>
+  <button onclick="filterProducts('Puma', event)">Puma</button>
+  <button onclick="filterProducts('Adidas', event)">Adidas</button>
+  <button onclick="filterProducts('Reebok', event)">Reebok</button>
+  <button onclick="filterProducts('Éco Française', event)">Éco Française</button>
+</div>
+<div class="products" id="products-container"></div>
+</div>
+
+<div class="cart" onclick="showCart()">
+🛒 Panier (<span id="cart-count">0</span>) | Points fidélité : <span id="points-count">0</span> | Niveau : <span id="level">Bronze</span>
+</div>
+
+<!-- Popup panier -->
+<div class="cart-popup" id="cart-popup">
+  <div class="cart-content">
+    <h2>Votre panier</h2>
+    <ul id="cart-items"></ul>
+    <p class="total" id="cart-total"></p>
+    <p>Points fidélité : <span id="popup-points">0</span> | Niveau : <span id="popup-level">Bronze</span></p>
+    <button class="checkout-btn" onclick="checkout()">Commander</button>
+    <button class="close-btn" onclick="closeCart()">Fermer</button>
+  </div>
+</div>
+
+<footer>
+&copy; 2025 Dress to Go. Tous droits réservés. | Massy, France
+</footer>
+
+<script>
+const products = [
+  {id:1, name:"T-shirt Nike", price:25, brand:"Nike", eco:false, img:"https://tse1.mm.bing.net/th/id/OIP.DSjZPk9uy01_f2ox4Q5QPgAAAA?pid=Api&P=0&h=180"},
+  {id:2, name:"Chaussures Puma", price:50, brand:"Puma", eco:false, img:"https://tse3.mm.bing.net/th/id/OIP.YN7G4Else0Bd2NPKM7kvwgHaHa?pid=Api&P=0&h=180"},
+  {id:3, name:"Veste Éco Française", price:40, brand:"Éco Française", eco:true, img:"https://tse1.mm.bing.net/th/id/OIP.auql3OUw8irbsTxvofsVvgHaHa?pid=Api&P=0&h=180"},
+  {id:4, name:"Pull Adidas", price:30, brand:"Adidas", eco:false, img:"https://tse1.mm.bing.net/th/id/OIP.JsSH4i6ZJRMHO1BKhaBV6gHaJT?pid=Api&P=0&h=180"},
+  {id:5, name:"Sac Écoresponsable", price:20, brand:"Éco Française", eco:true, img:"https://tse2.mm.bing.net/th/id/OIP.dgbu5dHZZ0hIPuc8KXWpXAHaHa?pid=Api&P=0&h=180"},
+  {id:6, name:"Chaussures Reebok", price:45, brand:"Reebok", eco:false, img:"https://tse1.mm.bing.net/th/id/OIP.zUbXOcnZuaDq6E2oFv8NCQHaHa?pid=Api&P=0&h=180"},
+  {id:7, name:"T-shirt Adidas", price:25, brand:"Adidas", eco:false, img:"https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=600&q=80"},
+  {id:8, name:"Pull Éco Française", price:35, brand:"Éco Française", eco:true, img:"https://tse3.mm.bing.net/th/id/OIP.AT-LX9J_Dh11-HLuvJixtQHaHa?pid=Api&P=0&h=180"}
+];
+let cart = [];
+let points = 0;
+
+const container = document.getElementById('products-container');
+const pointsCount = document.getElementById('points-count');
+const level = document.getElementById('level');
+
+function displayProducts(list){
+  container.innerHTML = '';
+  list.forEach(product => {
+    const card = document.createElement('div');
+    card.classList.add('product-card');
+    card.innerHTML = `
+      ${product.eco ? '<div class="eco">Écologique</div>' : ''}
+      <img src="${product.img}" alt="${product.name}">
+      <div class="info">
+        <h3>${product.name}</h3>
+        <p>${product.price}€</p>
+        <button onclick="addToCart(${product.id})">Ajouter au panier</button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function filterProducts(brand, event){
+  document.querySelectorAll('.filter button').forEach(btn => btn.classList.remove('active'));
+  event.target.classList.add('active');
+  if(brand === 'all'){
+    displayProducts(products);
+  } else {
+    displayProducts(products.filter(p => p.brand === brand));
+  }
+}
+
+function addToCart(id){
+  const existing = cart.find(item => item.id === id);
+  if(existing){
+    existing.qty++;
+  } else {
+    const product = products.find(p => p.id === id);
+    cart.push({...product, qty:1});
+  }
+  document.getElementById('cart-count').textContent = cart.reduce((acc,i)=>acc+i.qty,0);
+}
+
+function updatePoints(){
+  pointsCount.textContent = points;
+  if(points < 50){
+    level.textContent = 'Bronze';
+  } else if(points < 150){
+    level.textContent = 'Argent';
+  } else {
+    level.textContent = 'Or';
+  }
+}
+
+function showCart(){
+  const popup = document.getElementById('cart-popup');
+  const itemsContainer = document.getElementById('cart-items');
+  const totalContainer = document.getElementById('cart-total');
+  const popupPoints = document.getElementById('popup-points');
+  const popupLevel = document.getElementById('popup-level');
+
+  if(cart.length === 0){
+    itemsContainer.innerHTML = "<li>Votre panier est vide.</li>";
+    totalContainer.textContent = "";
+  } else {
+    itemsContainer.innerHTML = '';
+    let total = 0;
+    cart.forEach((item, index) => {
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <img src="${item.img}" alt="${item.name}">
+        <div class="item-info">
+          <strong>${item.name}</strong><br>${item.price}€ x ${item.qty}
+        </div>
+        <div class="qty-controls">
+          <button onclick="changeQty(${index}, -1)">-</button>
+          <span>${item.qty}</span>
+          <button onclick="changeQty(${index}, 1)">+</button>
+        </div>
+        <button class="remove-btn" onclick="removeFromCart(${index})">✖</button>
+      `;
+      itemsContainer.appendChild(li);
+      total += item.price * item.qty;
+    });
+    totalContainer.textContent = "Total : " + total + "€";
+  }
+
+  popupPoints.textContent = points;
+  popupLevel.textContent = level.textContent;
+
+  popup.style.display = "flex";
+}
+
+function changeQty(index, delta){
+  cart[index].qty += delta;
+  if(cart[index].qty <= 0){
+    cart.splice(index,1);
+  }
+  document.getElementById('cart-count').textContent = cart.reduce((acc,i)=>acc+i.qty,0);
+  showCart();
+}
+
+function removeFromCart(index){
+  cart.splice(index, 1);
+  document.getElementById('cart-count').textContent = cart.reduce((acc,i)=>acc+i.qty,0);
+  showCart();
+}
+
+function closeCart(){
+  document.getElementById('cart-popup').style.display = "none";
+}
+
+function checkout(){
+  if(cart.length === 0){
+    alert("Votre panier est vide.");
+    return;
+  }
+  let total = cart.reduce((sum,item)=> sum + item.price*item.qty, 0);
+  points += total; // Points ajoutés après achat
+  updatePoints();
+  alert("Merci pour votre commande ! 🎉\nTotal : " + total + "€\nPoints gagnés : " + total);
+  cart = [];
+  document.getElementById('cart-count').textContent = 0;
+  closeCart();
+}
+
+displayProducts(products);
+</script>
+
+</body>
+</html>
